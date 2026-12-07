@@ -5,7 +5,8 @@
 ![Algoritmos](https://img.shields.io/badge/Algoritmos-Secuencial%20%7C%20Binaria%20%7C%20Tabla%20Hash-1E5EAF?style=flat-square)
 ![Reporte PDF](https://img.shields.io/badge/Reporte-PDF%20Disponible-D64541?style=flat-square&logo=adobeacrobatreader)
 
-> **Reporte en PDF:** Descarga o visualiza la versión maquetada para entrega académica en [`Reporte_Practica_6_2_Busquedas.pdf`](./Reporte_Practica_6_2_Busquedas.pdf).
+> **Alumno:** Brayan Giovanni Tovar Romo · **Materia:** Estructura de Datos  
+> **Reporte completo:** [`Reporte_Practica_6_2_Busquedas.md`](./Reporte_Practica_6_2_Busquedas.md) | [`Reporte_Practica_6_2_Busquedas.pdf`](./Reporte_Practica_6_2_Busquedas.pdf)
 
 ---
 
