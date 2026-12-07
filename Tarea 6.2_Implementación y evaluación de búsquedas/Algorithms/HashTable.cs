@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models;
 

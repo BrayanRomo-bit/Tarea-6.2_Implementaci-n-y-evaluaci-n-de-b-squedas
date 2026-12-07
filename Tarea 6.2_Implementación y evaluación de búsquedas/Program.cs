@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
 using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments;
 
 namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas

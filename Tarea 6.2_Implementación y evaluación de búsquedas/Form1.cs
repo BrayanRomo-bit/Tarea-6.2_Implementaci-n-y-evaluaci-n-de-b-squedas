@@ -1,4 +1,11 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms;
 using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments;
 using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models;

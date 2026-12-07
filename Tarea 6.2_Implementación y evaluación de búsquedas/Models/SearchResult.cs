@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models
 {
     public sealed class SearchResult
