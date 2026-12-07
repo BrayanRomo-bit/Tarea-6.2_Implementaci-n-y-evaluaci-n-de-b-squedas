@@ -15,6 +15,7 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
     public partial class Form1 : Form
     {
         private DatasetContext? _currentContext;
+        private SearchResult[]? _lastSingleResults;
         private BenchmarkSuiteResult? _lastSuite;
 
         public Form1()
@@ -68,12 +69,22 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
             RefreshBenchmarkGridAndCharts();
         }
 
-        private void pnlCharts_Resize(object? sender, EventArgs e)
+        private void picSingleChart_Resize(object? sender, EventArgs e)
         {
-            pnlCharts.Invalidate();
+            picSingleChart.Invalidate();
         }
 
-        private void pnlCharts_Paint(object? sender, PaintEventArgs e)
+        private void picSingleChart_Paint(object? sender, PaintEventArgs e)
+        {
+            DrawSingleSearchBars(e.Graphics);
+        }
+
+        private void picCharts_Resize(object? sender, EventArgs e)
+        {
+            picCharts.Invalidate();
+        }
+
+        private void picCharts_Paint(object? sender, PaintEventArgs e)
         {
             DrawBenchmarkCharts(e.Graphics);
         }
@@ -85,7 +96,7 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
             HashTableStats s = _currentContext.Stats;
 
             lblDatasetSummary.Text =
-                $"N = {n:N0}   |   Hash M = {s.Capacity:N0} (primo)   |   α = {s.LoadFactor:F2}   |   Colisiones = {s.InsertionCollisions:N0}   |   Cadena máx = {s.MaxChainLength}";
+                $"N = {n:N0}   ·   Hash M = {s.Capacity:N0} (primo)   ·   α = {s.LoadFactor:F2}   ·   Colisiones = {s.InsertionCollisions:N0}   ·   Cadena máx = {s.MaxChainLength}";
 
             PickRandomKey(existing: true);
         }
@@ -127,22 +138,30 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
             SearchResult seq = SearchAlgorithms.SequentialSearch(_currentContext.OriginalData, target);
             SearchResult bin = SearchAlgorithms.BinarySearch(_currentContext.SortedData, target);
             SearchResult hash = _currentContext.HashTable.Search(target);
+            _lastSingleResults = [seq, bin, hash];
 
             dgvSingle.Rows.Clear();
-            foreach (SearchResult r in new[] { seq, bin, hash })
+            foreach (SearchResult r in _lastSingleResults)
             {
                 string posText = r.BucketIndex.HasValue
                     ? (r.Found ? $"Idx {r.Position:N0} (Cubeta {r.BucketIndex.Value:N0})" : $"Cubeta {r.BucketIndex.Value:N0}")
                     : (r.Found ? $"Idx {r.Position:N0}" : "—");
 
-                dgvSingle.Rows.Add(
+                int rowIndex = dgvSingle.Rows.Add(
                     r.AlgorithmName,
                     r.Found ? "Encontrado" : "No encontrado",
                     posText,
                     r.Comparisons.ToString("N0"),
                     r.Iterations.ToString("N0"),
                     r.ElapsedMicroseconds.ToString("F2"));
+
+                DataGridViewCell statusCell = dgvSingle.Rows[rowIndex].Cells[1];
+                statusCell.Style.ForeColor = r.Found ? Color.FromArgb(5, 150, 105) : Color.FromArgb(185, 28, 28);
+                statusCell.Style.Font = new Font("Segoe UI Semibold", 9.25F);
             }
+
+            dgvSingle.ClearSelection();
+            picSingleChart.Invalidate();
         }
 
         private async Task RunMultiNBenchmarkAsync()
@@ -163,7 +182,7 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
                     targetLoadFactor: 0.75,
                     progress));
 
-            lblBenchmarkStatus.Text = "Completado (Q = 1,000 consultas/escenario).";
+            lblBenchmarkStatus.Text = "Completado · Q = 1,000 consultas/escenario.";
             btnRunBenchmark.Enabled = true;
             btnExportCsv.Enabled = true;
             RefreshBenchmarkGridAndCharts();
@@ -190,7 +209,8 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
                     m.AvgTimeMicroseconds.ToString("F4"));
             }
 
-            pnlCharts.Invalidate();
+            dgvBenchmark.ClearSelection();
+            picCharts.Invalidate();
         }
 
         private void ExportBenchmarkCsv()
@@ -211,6 +231,63 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
             }
         }
 
+        private void DrawSingleSearchBars(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Color.White);
+
+            if (_lastSingleResults == null || _lastSingleResults.Length == 0)
+            {
+                return;
+            }
+
+            using var titleFont = new Font("Segoe UI Semibold", 10F);
+            using var labelFont = new Font("Segoe UI", 9.25F);
+            using var valFont = new Font("Segoe UI Semibold", 9.25F);
+            using var titleBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
+            using var subBrush = new SolidBrush(Color.FromArgb(100, 116, 139));
+            using var trackBrush = new SolidBrush(Color.FromArgb(241, 245, 249));
+
+            g.DrawString("Comparaciones realizadas en la última búsqueda (escala logarítmica)", titleFont, titleBrush, 20, 16);
+            g.DrawString($"Clave buscada: {_lastSingleResults[0].Target:N0}   ·   N = {_currentContext?.DatasetSize ?? 0:N0}", labelFont, subBrush, 20, 38);
+
+            Color[] colors =
+            [
+                Color.FromArgb(220, 38, 38),
+                Color.FromArgb(37, 99, 235),
+                Color.FromArgb(5, 150, 105)
+            ];
+
+            int leftLabelW = 200;
+            int rightValW = 140;
+            int barX = 20 + leftLabelW;
+            int barMaxW = Math.Max(120, picSingleChart.Width - barX - rightValW - 24);
+            double maxLog = Math.Max(1.0, Math.Log10(Math.Max(10, _lastSingleResults.Max(r => r.Comparisons))));
+
+            int y = 76;
+            int rowStep = Math.Max(46, (picSingleChart.Height - 92) / 3);
+            for (int i = 0; i < _lastSingleResults.Length; i++)
+            {
+                SearchResult r = _lastSingleResults[i];
+                g.DrawString(r.AlgorithmName, labelFont, titleBrush, 20, y + 4);
+
+                int barH = 24;
+                g.FillRectangle(trackBrush, barX, y, barMaxW, barH);
+
+                double ratio = r.Comparisons <= 0
+                    ? 0.02
+                    : (Math.Log10(r.Comparisons + 1) / Math.Log10(Math.Pow(10, maxLog) + 1));
+                int fillW = Math.Max(10, (int)(barMaxW * Math.Min(1.0, ratio)));
+
+                using var barBrush = new SolidBrush(colors[i]);
+                g.FillRectangle(barBrush, barX, y, fillW, barH);
+
+                string valueText = $"{r.Comparisons:N0} comp. ({r.Iterations:N0} iter.)";
+                g.DrawString(valueText, valFont, barBrush, barX + barMaxW + 12, y + 4);
+                y += rowStep;
+            }
+        }
+
         private void DrawBenchmarkCharts(Graphics g)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -218,10 +295,10 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
 
             if (_lastSuite == null || _lastSuite.Metrics.Count == 0)
             {
-                using var fnt = new Font("Segoe UI", 10f);
+                using var fnt = new Font("Segoe UI", 10F);
                 using var br = new SolidBrush(Color.FromArgb(148, 163, 184));
                 var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString("Ejecute el experimento para ver las gráficas comparativas.", fnt, br, pnlCharts.ClientRectangle, sf);
+                g.DrawString("Presione 'Ejecutar Experimento (1K–100K)' para visualizar las gráficas comparativas.", fnt, br, picCharts.ClientRectangle, sf);
                 return;
             }
 
@@ -231,9 +308,9 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
                 scenario = "Mixtas (50/50)";
             }
 
-            int halfW = pnlCharts.Width / 2;
-            var leftRect = new Rectangle(12, 10, Math.Max(180, halfW - 20), Math.Max(120, pnlCharts.Height - 20));
-            var rightRect = new Rectangle(halfW + 8, 10, Math.Max(180, halfW - 20), Math.Max(120, pnlCharts.Height - 20));
+            int halfW = picCharts.Width / 2;
+            var leftRect = new Rectangle(16, 12, Math.Max(200, halfW - 26), Math.Max(130, picCharts.Height - 24));
+            var rightRect = new Rectangle(halfW + 10, 12, Math.Max(200, halfW - 26), Math.Max(130, picCharts.Height - 24));
 
             DrawLogComparisonChart(g, leftRect, scenario, useTime: false, "Comparaciones promedio vs N (Log10)");
             DrawLogComparisonChart(g, rightRect, scenario, useTime: true, "Tiempo promedio µs vs N (Log10)");
@@ -241,16 +318,16 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
 
         private void DrawLogComparisonChart(Graphics g, Rectangle bounds, string scenario, bool useTime, string title)
         {
-            using var titleFont = new Font("Segoe UI Semibold", 9.5f);
-            using var axisFont = new Font("Segoe UI", 8f);
-            using var titleBrush = new SolidBrush(Color.FromArgb(30, 41, 59));
+            using var titleFont = new Font("Segoe UI Semibold", 9.5F);
+            using var axisFont = new Font("Segoe UI", 8F);
+            using var titleBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
             using var axisBrush = new SolidBrush(Color.FromArgb(100, 116, 139));
-            using var gridPen = new Pen(Color.FromArgb(241, 245, 249), 1f);
-            using var axisPen = new Pen(Color.FromArgb(203, 213, 225), 1.2f);
+            using var gridPen = new Pen(Color.FromArgb(241, 245, 249), 1F);
+            using var axisPen = new Pen(Color.FromArgb(203, 213, 225), 1.2F);
 
             g.DrawString(title, titleFont, titleBrush, bounds.Left, bounds.Top);
 
-            int padL = 56, padR = 16, padT = 44, padB = 28;
+            int padL = 56, padR = 16, padT = 44, padB = 26;
             var plot = new Rectangle(bounds.Left + padL, bounds.Top + padT, Math.Max(60, bounds.Width - padL - padR), Math.Max(50, bounds.Height - padT - padB));
 
             List<ScenarioMetrics> rows = _lastSuite!.Metrics.Where(m => m.Scenario == scenario).ToList();
@@ -285,7 +362,7 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
             {
                 ("Búsqueda Secuencial", Color.FromArgb(220, 38, 38)),
                 ("Búsqueda Binaria", Color.FromArgb(37, 99, 235)),
-                ("Tabla Hash (Encadenamiento)", Color.FromArgb(16, 185, 129))
+                ("Tabla Hash (Encadenamiento)", Color.FromArgb(5, 150, 105))
             };
 
             float legendX = plot.Left;
@@ -313,14 +390,14 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
 
                 if (pts.Count >= 2)
                 {
-                    using var pen = new Pen(color, 2.2f);
+                    using var pen = new Pen(color, 2.4F);
                     g.DrawLines(pen, pts.ToArray());
                 }
 
                 using var ptBrush = new SolidBrush(color);
                 foreach (PointF p in pts)
                 {
-                    g.FillEllipse(ptBrush, p.X - 3.5f, p.Y - 3.5f, 7f, 7f);
+                    g.FillEllipse(ptBrush, p.X - 3.5F, p.Y - 3.5F, 7F, 7F);
                 }
             }
         }
