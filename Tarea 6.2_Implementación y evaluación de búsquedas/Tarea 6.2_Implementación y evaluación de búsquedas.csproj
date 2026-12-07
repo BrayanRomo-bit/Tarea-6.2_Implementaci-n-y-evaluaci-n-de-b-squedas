@@ -8,7 +8,12 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <GeneratedMSBuildEditorConfigFile>$(IntermediateOutputPath)msbuild.editorconfig</GeneratedMSBuildEditorConfigFile>
   </PropertyGroup>
+
+  <Target Name="ConfigureShortEditorConfigPath" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun">
+    <PropertyGroup>
+      <GeneratedMSBuildEditorConfigFile>$(IntermediateOutputPath)msbuild.editorconfig</GeneratedMSBuildEditorConfigFile>
+    </PropertyGroup>
+  </Target>
 
 </Project>
