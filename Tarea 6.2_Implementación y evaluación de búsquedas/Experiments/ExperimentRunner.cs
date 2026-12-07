@@ -6,9 +6,6 @@ using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models;
 
 namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
 {
-    /// <summary>
-    /// Contiene el conjunto de datos generado y las tres estructuras preparadas para evaluación.
-    /// </summary>
     public sealed class DatasetContext
     {
         public int DatasetSize { get; init; }
@@ -21,9 +18,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
         public required HashTableStats Stats { get; init; }
     }
 
-    /// <summary>
-    /// Resultado completo de una corrida de experimentos multi-N.
-    /// </summary>
     public sealed class BenchmarkSuiteResult
     {
         public required List<ScenarioMetrics> Metrics { get; init; }
@@ -33,19 +27,11 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
         public double TargetLoadFactor { get; init; }
     }
 
-    /// <summary>
-    /// Diseña y ejecuta los experimentos empíricos sobre conjuntos aleatorios de tamaño N,
-    /// evaluando comparaciones, iteraciones, tiempo de ejecución y calidad de dispersión hash.
-    /// </summary>
     public static class ExperimentRunner
     {
         public static readonly int[] DefaultSizes = [1_000, 5_000, 10_000, 25_000, 50_000, 100_000];
         private static bool _warmedUp;
 
-        /// <summary>
-        /// Genera un arreglo de N enteros aleatorios únicos, ordena una copia para búsqueda binaria
-        /// y construye la tabla hash midiendo tiempos de preparación y estadísticas de dispersión.
-        /// </summary>
         public static DatasetContext GenerateDataset(int n, int seed = 42, double targetLoadFactor = 0.75)
         {
             if (n < 10)
@@ -97,9 +83,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
             };
         }
 
-        /// <summary>
-        /// Construye tres arreglos de consultas representativos (Exitosas, Fallidas y Mixtas 50/50).
-        /// </summary>
         public static (int[] Hits, int[] Misses, int[] Mixed) BuildQuerySets(DatasetContext ctx, int queryCount, int seedOffset = 999)
         {
             var rng = new Random(ctx.Seed + seedOffset + ctx.DatasetSize);
@@ -133,7 +116,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
                 mixed[i] = misses[i - half];
             }
 
-            // Mezclar el arreglo mixto para evitar sesgos de orden en caché
             for (int i = mixed.Length - 1; i > 0; i--)
             {
                 int j = rng.Next(0, i + 1);
@@ -143,9 +125,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
             return (hits, misses, mixed);
         }
 
-        /// <summary>
-        /// Ejecuta el experimento para un único tamaño N y devuelve métricas de los 3 algoritmos en los 3 escenarios.
-        /// </summary>
         public static (List<ScenarioMetrics> Metrics, HashTableStats Stats) RunExperimentForSize(
             int n,
             int queriesPerScenario = 1_000,
@@ -175,9 +154,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
             return (metrics, ctx.Stats);
         }
 
-        /// <summary>
-        /// Ejecuta la batería completa para múltiples tamaños N representativos.
-        /// </summary>
         public static BenchmarkSuiteResult RunFullBenchmarkSuite(
             int[]? sizes = null,
             int queriesPerScenario = 1_000,
@@ -212,9 +188,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Experiments
             };
         }
 
-        /// <summary>
-        /// Exporta los resultados de la batería de experimentos a archivos CSV limpios.
-        /// </summary>
         public static void ExportToCsv(BenchmarkSuiteResult suite, string metricsCsvPath, string hashStatsCsvPath)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(metricsCsvPath))!);

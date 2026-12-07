@@ -4,10 +4,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas
 {
     internal static class Program
     {
-        /// <summary>
-        /// Punto de entrada principal de la aplicación.
-        /// Soporta ejecución gráfica WinForms y modo --benchmark para exportar resultados empíricos.
-        /// </summary>
         [STAThread]
         static int Main(string[] args)
         {

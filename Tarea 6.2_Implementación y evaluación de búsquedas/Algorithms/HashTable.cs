@@ -3,10 +3,6 @@ using Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models;
 
 namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
 {
-    /// <summary>
-    /// Implementación propia de una Tabla Hash con resolución de colisiones por encadenamiento separado
-    /// y función de dispersión modular sobre capacidad prima: h(k) = (k &amp; 0x7FFFFFFF) % M.
-    /// </summary>
     public sealed class HashTable
     {
         private sealed class HashNode
@@ -25,19 +21,8 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
 
         private readonly HashNode?[] _buckets;
 
-        /// <summary>
-        /// Número de cubetas (M), seleccionado como el siguiente número primo >= ceil(N / factorDeCarga).
-        /// </summary>
         public int Capacity { get; }
-
-        /// <summary>
-        /// Cantidad total de elementos únicos almacenados en la tabla.
-        /// </summary>
         public int Count { get; private set; }
-
-        /// <summary>
-        /// Total de colisiones ocurridas al insertar en cubetas que ya contenían al menos un nodo.
-        /// </summary>
         public long InsertionCollisions { get; private set; }
 
         public HashTable(int expectedItems, double targetLoadFactor = 0.75)
@@ -57,19 +42,11 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
             _buckets = new HashNode?[Capacity];
         }
 
-        /// <summary>
-        /// Función de dispersión por método de la división sobre módulo primo.
-        /// Garantiza índice no negativo en [0, Capacity - 1] incluso para enteros negativos.
-        /// </summary>
         public int Hash(int key)
         {
             return (key & 0x7FFFFFFF) % Capacity;
         }
 
-        /// <summary>
-        /// Inserta una clave y su índice original en la tabla hash.
-        /// Si la clave ya existe, actualiza su índice; si la cubeta estaba ocupada, registra una colisión.
-        /// </summary>
         public void Insert(int key, int originalIndex)
         {
             int bucket = Hash(key);
@@ -77,7 +54,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
 
             if (current != null)
             {
-                // Verificar si la clave ya existe en la cadena
                 while (current != null)
                 {
                     if (current.Key == key)
@@ -88,18 +64,13 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
                     current = current.Next;
                 }
 
-                // Hubo colisión con elementos existentes en la cubeta
                 InsertionCollisions++;
             }
 
-            // Inserción al frente de la lista enlazada de la cubeta (O(1))
             _buckets[bucket] = new HashNode(key, originalIndex, _buckets[bucket]);
             Count++;
         }
 
-        /// <summary>
-        /// Busca una clave en la tabla hash registrando comparaciones, iteraciones en la cubeta y tiempo.
-        /// </summary>
         public SearchResult Search(int target)
         {
             long comparisons = 0;
@@ -138,9 +109,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
             };
         }
 
-        /// <summary>
-        /// Búsqueda sin asignaciones para mediciones precisas en lote (benchmark).
-        /// </summary>
         public bool SearchRaw(int target, out long comparisons, out long iterations)
         {
             comparisons = 0;
@@ -163,9 +131,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Algorithms
             return false;
         }
 
-        /// <summary>
-        /// Calcula métricas estructurales de la tabla: cubetas vacías, longitud máxima de cadena y distribución.
-        /// </summary>
         public HashTableStats ComputeStats(int datasetSize, double buildTimeMs, double sortTimeMs)
         {
             int emptyBuckets = 0;

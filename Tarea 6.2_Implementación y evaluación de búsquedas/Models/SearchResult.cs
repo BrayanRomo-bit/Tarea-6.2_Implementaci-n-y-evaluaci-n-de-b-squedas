@@ -1,8 +1,5 @@
 namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models
 {
-    /// <summary>
-    /// Representa el resultado y las métricas de rendimiento de una búsqueda individual.
-    /// </summary>
     public sealed class SearchResult
     {
         public required string AlgorithmName { get; init; }
@@ -15,9 +12,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models
         public double ElapsedMicroseconds { get; init; }
     }
 
-    /// <summary>
-    /// Métricas agregadas de un conjunto de búsquedas para un algoritmo, tamaño N y escenario dado.
-    /// </summary>
     public sealed class ScenarioMetrics
     {
         public int DatasetSize { get; init; }
@@ -38,9 +32,6 @@ namespace Tarea_6._2_Implementación_y_evaluación_de_búsquedas.Models
         public double AvgTimeMicroseconds { get; init; }
     }
 
-    /// <summary>
-    /// Estadísticas estructurales y de dispersión de la Tabla Hash para un tamaño N dado.
-    /// </summary>
     public sealed class HashTableStats
     {
         public int DatasetSize { get; init; }
